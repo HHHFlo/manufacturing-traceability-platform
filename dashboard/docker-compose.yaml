@@ -1,0 +1,18 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ../medallion/gold:/app/data/gold:ro    # mount Gold read-only
+      - ../medallion/silver:/app/data/silver:ro    # mount Gold read-only
+      - ../checkpoints:/app/checkpoints:ro
+    environment:
+      - MACHINE_KPIS:/app/data/gold/machine_kpis
+      - QUALITY_KPIS:/app/data/gold/quality_kpis
+      - SPC_METRICS:/app/data/gold/spc_metrics
+      - TRACEABILITY_FACTS:/app/data/gold/traceability_fact
+      - MEASUREMENTS_SILVER:/app/data/silver/measurements
+      - STREAMLIT_SERVER_HEADLESS:true
+
+    restart: unless-stopped

@@ -1,0 +1,20 @@
+# Runtime checkpoints
+checkpoints/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data
+data/
+Medallion/
+airflow/logs/

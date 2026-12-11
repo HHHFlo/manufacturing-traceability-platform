@@ -1,0 +1,75 @@
+# compose.yaml
+services:
+  mes-db:
+    image: postgres:16
+    container_name: mes-db
+    environment:
+      POSTGRES_USER: mes
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: mes
+    ports:
+      - "5433:5432"
+    volumes: 
+      - ./sql:/docker-entrypoint-initdb.d
+#      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mes -d mes"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+  
+  bootstrap:
+    build:
+      context: .
+      dockerfile: bootstrap/Dockerfile
+    environment:
+      TZ: Europe/Berlin
+      DATA_PATH: ./data
+      DB_HOST: mes-db
+      DB_PORT: 5432
+      DB_NAME: mes
+      DB_USER: mes
+      DB_PASSWORD: ${DB_PASSWORD}
+
+    volumes:
+      - ./data:/app/data
+      - ./medallion:/app/medallion
+      - ./checkpoints:/app/checkpoints
+
+    depends_on:
+      mes-db:
+        condition: service_healthy
+
+
+  cmm_sim:
+    build:
+      context: .
+      dockerfile: cmm_sim/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+
+  manufacturing_sim:
+    build:
+      context: .
+      dockerfile: manufacturing_sim/Dockerfile
+    environment:
+      DATA_PATH: ./data
+      DB_HOST: mes-db
+      DB_PORT: 5432
+      DB_NAME: mes
+      DB_USER: mes
+      DB_PASSWORD: ${DB_PASSWORD}
+      CMM_API_URL: http://cmm_sim
+      CMM_API_PORT: 8000
+
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      cmm_sim:
+        condition: service_healthy
+
+
+
+  
