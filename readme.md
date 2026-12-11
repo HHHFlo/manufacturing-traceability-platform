@@ -1,321 +1,547 @@
 # Manufacturing Traceability and Quality Intelligence Platform
 
-## Overview
+### End-to-End Data Engineering Project
 
-Modern manufacturing environments often store production and quality inspection data in separate systems. Manufacturing Execution Systems (MES) collect process and machine data, while Coordinate Measuring Machines (CMM) and Quality Management Systems store inspection results. Investigating quality issues frequently requires engineers to manually combine information from multiple systems before performing root-cause analysis. 【1-0075a6】
+**Python | PostgreSQL | Docker | Apache Airflow | PySpark | Parquet | Streamlit**
 
-This project builds a complete Data Engineering platform that integrates production and quality data through a common product identifier. The solution simulates a realistic manufacturing environment using production events generated from the AI4I 2020 Predictive Maintenance Dataset and synthetic quality inspection data that represents a CMM inspection process. 【1-0075a6】【2-65bd7c】
+A containerized data engineering platform that connects manufacturing process data with dimensional quality inspection results through a common Product ID.
 
-The objective is to provide complete traceability throughout the manufacturing lifecycle, enabling users to connect production parameters with inspection results, identify quality trends, and perform root-cause investigations in a unified platform. 【1-0075a6】
+The project demonstrates how production traceability, data quality validation, workflow orchestration, and statistical quality analysis can be combined into a single analytical platform.
 
 ---
 
-# Business Problem
+## 1. Project Overview
 
-In many manufacturing companies, production and quality data exist in separate systems:
+In modern manufacturing environments, production and quality inspection data are often stored in separate systems.
 
-- MES stores production events
-- Machines generate process measurements
-- CMM systems generate inspection results
-- CAQ systems manage quality documentation
+Manufacturing Execution Systems (MES) collect machine and process parameters, while Coordinate Measuring Machines (CMM) and Computer-Aided Quality (CAQ) systems manage dimensional inspection results.
 
-When a defective part is reported, engineers must manually answer questions such as:
+When a quality issue occurs, engineers frequently need to manually collect and correlate information from multiple systems.
 
-- Which machine produced the part?
+**The goal of this project is to demonstrate how these separate data sources can be integrated into a centralized traceability platform.**
+
+The solution simulates a manufacturing environment using:
+
+- Production data based on the AI4I 2020 Predictive Maintenance Dataset
+- Synthetic dimensional inspection data representing a CMM process
+- A shared Product ID connecting manufacturing and inspection records
+- An automated data pipeline using Apache Airflow and PySpark
+- A Bronze, Silver, and Gold data architecture
+- Interactive analytical dashboards built with Streamlit
+
+The result is a proof of concept that enables engineers to investigate manufacturing and quality information through a unified interface.
+
+---
+
+## 2. Business Problem
+
+In industrial manufacturing, production and inspection systems often operate independently.
+
+A typical manufacturing environment contains:
+
+| System | Information |
+|--------|-------------|
+| MES | Production events and process parameters |
+| Manufacturing machines | Operating conditions and machine status |
+| CMM | Dimensional inspection measurements |
+| CAQ | Quality documentation and inspection results |
+
+When a defective component is reported, a quality engineer must investigate questions such as:
+
+- Which machine produced the component?
 - Under which process conditions was it manufactured?
-- What was the tool wear at the time?
-- Which quality characteristics were out of tolerance?
-- Are similar defects appearing on other machines?
+- What was the tool wear during production?
+- Which dimensional characteristics were outside tolerance?
+- Are similar deviations occurring on other machines?
+- Is there a relationship between process parameters and quality results?
 
-This process is often manual, time-consuming, and error-prone. 【1-0075a6】
+Without integrated data, these investigations may require manually searching multiple databases, measurement files, and reports.
 
-This project provides a centralized platform that automatically links production and inspection data through a shared Product ID, reducing investigation time from hours to seconds. 【1-0075a6】
+### Proposed Solution
 
----
+The platform automatically combines manufacturing and inspection data using a shared Product ID.
 
-# Stakeholder
+This creates a unified analytical view that supports:
 
-### Lisa Schneider
-**Manufacturing Quality Investigator**
-
-Lisa is responsible for investigating customer complaints and quality deviations.
-
-Whenever a defective component is reported, she receives only a Product ID and must reconstruct the entire manufacturing history of the part. She needs to understand:
-
-- Which machine produced the part
-- Which process parameters were active
-- The tool wear during production
-- Inspection measurements
-- Historical quality trends
-
-The platform enables Lisa to retrieve the complete production and quality history of any component through a single interface. 【1-0075a6】
+- Product-level traceability
+- Faster access to relevant manufacturing information
+- Quality monitoring
+- Root-cause investigations
+- Statistical process analysis
+- Data-driven decision-making
 
 ---
 
-# Architecture
+## 3. Stakeholder and Use Case
 
-```text
-                     Docker Compose
+### Lisa Schneider: Manufacturing Quality Investigator
 
-     ┌────────────────────┐
-     │ Manufacturing Sim  │
-     └─────────┬──────────┘
-               │
-               ▼
+Lisa Schneider is a fictional stakeholder representing a quality engineer at an automotive supplier.
 
-     ┌────────────────────┐
-     │ Production Events  │
-     └─────────┬──────────┘
-               │
+When a customer reports a defective component, she receives a Product ID and needs to reconstruct its manufacturing and inspection history.
 
-     ┌────────────────────┐
-     │ CMM Simulator      │
-     └─────────┬──────────┘
-               │
-               ▼
+Her investigation requires information about:
 
-     ┌────────────────────┐
-     │ Inspection Results │
-     └─────────┬──────────┘
-               │
+1. Manufacturing machine
+2. Production timestamp
+3. Process parameters
+4. Tool wear
+5. Dimensional inspection results
+6. Quality status
 
-     ┌────────────────────┐
-     │ ETL Pipeline       │
-     │ Validation         │
-     │ Transformation     │
-     └─────────┬──────────┘
-               │
-               ▼
+### Example Investigation
 
-     ┌────────────────────┐
-     │ PostgreSQL         │
-     │ Data Warehouse     │
-     └─────────┬──────────┘
-               │
-               ▼
+A customer reports a dimensional deviation on product `L56162`.
 
-     ┌────────────────────┐
-     │ Dashboard          │
-     │ Streamlit          │
-     └────────────────────┘
-```
+Lisa opens the Traceability Search dashboard and enters the Product ID.
 
-The platform consists of multiple containerized services communicating through Docker Compose. Production and inspection data are stored centrally inside PostgreSQL and consumed by analytical dashboards. 【1-0075a6】
+The platform retrieves the available manufacturing and inspection information from the processed data.
+
+She can then examine the component's production parameters, inspection results, and related quality trends.
+
+The objective is to replace manual data correlation with a structured, searchable analytical workflow.
 
 ---
 
-# Technology Stack
+## 4. System Architecture
 
-| Area | Technology |
-|--------|------------|
-| Programming | Python |
-| Database | PostgreSQL |
-| Containerization | Docker |
-| Orchestration | Docker Compose |
-| Workflow Scheduling | Apache Airflow |
-| Distributed Processing | Apache Spark |
-| Cloud Analytics | Databricks |
-| Dashboard | Streamlit |
-| Data Manipulation | Pandas |
-| Data Storage | Parquet |
-| Version Control | Git / GitHub |
+The platform consists of several containerized services managed through Docker Compose.
 
-These technologies represent the major concepts learned during the Data Engineering bootcamp and are combined into one end-to-end platform. 【1-0075a6】【3-ecb611】
+### Data Generation
+
+**Manufacturing Simulator**
+
+- Reads production records derived from the AI4I dataset
+- Simulates manufacturing events
+- Assigns manufacturing machines and timestamps
+- Stores production events in PostgreSQL
+
+**CMM Simulator**
+
+- Simulates dimensional inspections
+- Generates structured JSON measurement files
+- Applies nominal values and tolerance limits
+- Produces PASS/FAIL inspection results
+
+### Data Processing
+
+Apache Airflow orchestrates the data pipeline.
+
+PySpark processes the manufacturing and inspection data through a Medallion Architecture.
+
+### Data Consumption
+
+The processed Gold datasets are consumed by a Streamlit dashboard.
+
+### Data Flow
+
+**Manufacturing source**
+
+AI4I Dataset → Manufacturing Simulator → PostgreSQL
+
+**Inspection source**
+
+CMM Simulator → JSON Measurement Files
+
+**Data pipeline**
+
+PostgreSQL + JSON Files → Bronze → Silver → Gold
+
+**Analytics**
+
+Gold Layer → Streamlit Dashboard
+
+Apache Airflow coordinates the processing steps and their dependencies.
+
+Docker Compose manages the containerized services.
 
 ---
 
-# Data Sources
+## 5. Technology Stack
 
-## Production Data
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| Programming | Python | Simulation and application logic |
+| Database | PostgreSQL | Manufacturing event storage |
+| Containerization | Docker | Isolated services |
+| Service Management | Docker Compose | Multi-container environment |
+| Workflow Orchestration | Apache Airflow | Pipeline scheduling and monitoring |
+| Data Processing | Apache Spark / PySpark | Data transformation and aggregation |
+| Data Storage | Apache Parquet | Columnar storage |
+| Data Architecture | Bronze / Silver / Gold | Structured data processing |
+| Dashboard | Streamlit | Interactive analytics |
+| Data Analysis | Pandas | Data manipulation |
+| Version Control | Git / GitHub | Source code management |
 
-The production data is based on the:
+The platform is designed as a local, containerized proof of concept.
+
+---
+
+## 6. Data Sources
+
+### 6.1 Manufacturing Data
+
+Production data is based on the:
 
 **AI4I 2020 Predictive Maintenance Dataset**
 
 Source:
 https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
 
-The dataset includes:
+The dataset contains approximately 10,000 records and includes:
 
-- Product ID
-- Product Type
-- Air Temperature
-- Process Temperature
-- Rotational Speed
-- Torque
-- Tool Wear
-- Machine Failure Indicators
+| Attribute | Description |
+|-----------|-------------|
+| Product ID | Product identifier |
+| Product Type | L, M, H |
+| Air Temperature | Ambient temperature |
+| Process Temperature | Process temperature |
+| Rotational Speed | Machine speed |
+| Torque | Machine torque |
+| Tool Wear | Tool wear indicator |
+| Machine Failure | Failure indicator |
 
-These events simulate manufacturing data generated by production equipment. 【2-65bd7c】【1-0075a6】
+The manufacturing simulator uses these records as the basis for simulated production events.
 
----
+Additional information, such as machine assignments and production timestamps, is generated by the simulation.
 
-## Quality Data
+### 6.2 Quality Inspection Data
 
-Quality inspection data is generated synthetically.
+The AI4I dataset does not contain dimensional CMM measurements.
 
-The simulation creates realistic:
+Therefore, dimensional inspection data is generated synthetically.
 
-- Dimensional measurements
-- Pass / Fail decisions
-- Tolerance deviations
-- Inspection timestamps
+The simulation includes four quality characteristics:
 
-Each inspection record is linked to a product generated by the manufacturing simulator. 【1-0075a6】
+- Inner Diameter
+- Outer Diameter
+- Flatness
+- Thickness
 
----
+Each characteristic contains:
 
-# Data Model
+- Nominal value
+- Lower specification limit (where applicable)
+- Upper specification limit
+- Actual measured value
+- PASS/FAIL result
 
-## Production Events
+The simulated measurements incorporate predefined relationships between selected manufacturing parameters and dimensional deviations.
 
-```text
-production_events
+These relationships are assumptions of the simulation, not experimentally verified manufacturing relationships.
 
-- udi
-- product_id
-- product_type
-- air_temperature
-- process_temperature
-- rotational_speed
-- torque
-- tool_wear
-- machine_failure
-- twf
-- hdf
-- pwf
-- osf
-- rnf
-- machine_id
-- production_time
-```
+### Inspection Strategy
 
-## Inspection Results
+The simulation uses a sampling strategy in which approximately every tenth manufactured component is inspected.
 
-```text
-inspection_results
+Consequently, not every manufactured product has a corresponding inspection record.
 
-- inspection_id
-- product_id
-- measurement_timestamp
-- feature_name
-- nominal_value
-- measured_value
-- tolerance_min
-- tolerance_max
-- result
-```
-
-Production and inspection records are connected through:
-
-```text
-product_id
-```
-
-providing complete traceability across the manufacturing lifecycle. 【1-0075a6】
+This distinction is preserved in the traceability data.
 
 ---
 
-# Features
+## 7. Data Engineering Pipeline
 
-## Manufacturing Simulator
+The data pipeline follows a Medallion Architecture consisting of Bronze, Silver, and Gold layers.
 
-- Generates production events
-- Simulates production cycles
-- Simulates machine behavior
-- Simulates tool wear and maintenance events
+### 7.1 Bronze Layer: Raw Data
 
-## CMM Simulator
+The Bronze layer stores source data in Parquet format.
 
-- Generates dimensional inspection results
-- Creates pass/fail decisions
-- Simulates measurement variation
+Manufacturing and inspection records are ingested separately.
 
-## ETL Pipeline
+**Manufacturing**
 
-- Validation
-- Cleansing
-- Data enrichment
-- Loading into PostgreSQL
+PostgreSQL → Parquet
 
-## Dashboard
+**Inspection**
 
-Provides:
+JSON Measurement Files → Parquet
 
-- Production KPIs
-- Quality KPIs
-- Traceability reports
-- Machine performance analysis
-- Root-cause investigation
-- Quality trend analysis
+The purpose of Bronze is to preserve the ingested data before applying business validation and transformation rules.
 
-【1-0075a6】
+### 7.2 Silver Layer: Validated Data
 
----
+The Silver layer performs data cleaning, standardization, and validation.
 
-# Example Use Cases
+#### Manufacturing Validation
 
-### Root Cause Analysis
+- Required field validation
+- Product ID validation
+- Machine ID validation
+- Product type validation
+- Data type standardization
+- Schema consistency checks
 
-A customer reports a defective component.
+#### Inspection Validation
 
-The engineer enters the Product ID and immediately obtains:
+- Required measurement fields
+- Data type validation
+- Plausibility checks
+- Tolerance validation
+- PASS/FAIL consistency
+- Product ID validation
 
-- Production parameters
+Invalid records can be separated into quarantine datasets for investigation.
+
+### 7.3 Traceability Join
+
+The central transformation connects manufacturing records with inspection results.
+
+**Join Key: `product_id`**
+
+The traceability dataset combines:
+
+- Product identification
 - Machine assignment
+- Production timestamp
+- Process parameters
 - Tool wear
+- Inspection measurements
 - Inspection results
-- Historical defect trends
 
-### Quality Trend Monitoring
+A left join preserves manufacturing records even when no inspection result is available.
 
-Monitor:
+This is important because the CMM simulator performs sample inspections rather than measuring every component.
 
-- Increasing dimensional deviations
-- Machine-specific quality issues
-- Tool wear impact on product quality
+### 7.4 Gold Layer: Analytics-Ready Data
 
-### Manufacturing Traceability
+The Gold layer provides datasets optimized for dashboard consumption.
 
-Track every product from:
+| Dataset | Purpose |
+|---------|---------|
+| `machine_kpis` | Manufacturing and machine statistics |
+| `quality_kpis` | Quality performance indicators |
+| `traceability_fact` | Combined manufacturing and inspection records |
+| `spc_metrics` | Statistical process control metrics |
 
-```text
-Manufacturing
-        ↓
-Inspection
-        ↓
-Quality Status
-        ↓
-Shipment
+The Gold layer separates analytical consumption from the underlying raw data sources.
+
+---
+
+## 8. Apache Airflow Orchestration
+
+Apache Airflow coordinates the ETL workflow.
+
+The project uses a Directed Acyclic Graph (DAG) to define the execution sequence and dependencies between processing steps.
+
+The workflow includes:
+
+1. Manufacturing data extraction
+2. Inspection data ingestion
+3. Bronze data creation
+4. Silver data validation
+5. Traceability data preparation
+6. Gold dataset generation
+7. KPI and statistical metric calculations
+
+Airflow provides:
+
+- Automated workflow execution
+- Task dependency management
+- Retry mechanisms
+- Execution monitoring
+- Task logs
+- Failure investigation
+
+The Airflow DAG is located at:
+
+`airflow/dags/manufacturing_traceability_pipeline.py`
+
+---
+
+## 9. Streamlit Dashboard
+
+The Streamlit application provides five analytical views.
+
+### 9.1 Production Overview
+
+Provides an overview of manufacturing activity.
+
+Includes:
+
+- Production volume
+- Machine statistics
+- Product type distribution
+- Tool wear information
+- Production trends
+
+### 9.2 Quality Overview
+
+Provides information about dimensional inspection performance.
+
+Includes:
+
+- Inspected components
+- PASS/FAIL statistics
+- Quality trends
+- Dimensional deviations
+- Quality KPIs
+
+### 9.3 Traceability Search
+
+The central feature of the platform.
+
+Users can search for products using a complete or partial Product ID.
+
+The search:
+
+1. Finds matching Product IDs
+2. Displays the available matches
+3. Automatically selects the first match
+4. Allows selection of another matching product
+5. Displays the available manufacturing and inspection details
+
+Example Product IDs:
+
+- `L56162`
+- `M19210`
+
+Products without inspection results remain searchable.
+
+### 9.4 Root Cause Analysis
+
+Supports exploratory analysis of relationships between manufacturing conditions and quality characteristics.
+
+Examples include:
+
+- Tool Wear vs. Inner Diameter
+- Tool Wear vs. Outer Diameter
+- Rotational Speed vs. dimensional measurements
+- Machine-specific quality patterns
+
+These visualizations support investigation but do not establish causality.
+
+### 9.5 SPC Dashboard
+
+Provides statistical quality analysis.
+
+Includes:
+
+- Control charts
+- Measurement distributions
+- Process capability metrics
+- Cp and Cpk
+- Pp and Ppk
+
+The dashboard supports the investigation of process variation and potential quality trends.
+
+---
+
+## 10. Project Structure
+
+The repository is organized into separate components:
+
+| Directory | Purpose |
+|-----------|---------|
+| `manufacturing_sim/` | Manufacturing event simulation |
+| `cmm_sim/` | CMM inspection simulation |
+| `bootstrap/` | Initial simulation data generation |
+| `airflow/` | Workflow orchestration |
+| `etl/` | Data ingestion and Spark transformations |
+| `dashboard/` | Streamlit application |
+| `shared/` | Shared configuration and utility functions |
+| `sql/` | Database initialization |
+| `compose.yaml` | Main Docker Compose configuration |
+
+The ETL directory contains separate extraction and transformation scripts.
+
+The dashboard directory contains the Streamlit pages, reusable components, and data-loading services.
+
+---
+
+## 11. Getting Started
+
+### Prerequisites
+
+- Git
+- Docker Desktop or Docker Engine
+- Docker Compose
+
+The application is designed to run as a multi-container environment.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/HHHFlo/manufacturing-traceability-platform.git
+cd manufacturing-traceability-platform
 ```
 
-【1-0075a6】
+### Step 2: Prepare the Data Source
+
+Download the AI4I 2020 Predictive Maintenance Dataset from the UCI Machine Learning Repository.
+
+The source dataset is not included in this repository.
+
+Place it in the location expected by the dataset loader.
+
+Check `shared/ai4i_loader.py` for the configured path.
+
+### Step 3: Start the Platform
+
+From the project root:
+
+```bash
+docker compose up --build -d
+```
+
+Docker Compose builds and starts the configured services.
+
+### Step 4: Check Container Status
+
+```bash
+docker compose ps
+```
+
+### Step 5: View Logs
+
+```bash
+docker compose logs -f
+```
+
+### Step 6: Open the Applications
+
+Open the Streamlit dashboard and Apache Airflow interface using the ports configured in `compose.yaml`.
+
+The exact service URLs depend on the local Docker Compose configuration.
+
+### Step 7: Stop the Platform
+
+```bash
+docker compose down
+```
+
+**Note:** This is a local proof-of-concept environment. Dataset paths, environment variables, and available resources must be configured according to the Docker Compose setup.
 
 ---
 
-# Future Enhancements
+## 12. Design Decisions
 
-- Real-time streaming with Kafka
-- Delta Lake implementation
-- Predictive quality analytics
-- Machine learning based defect prediction
-- Azure cloud deployment
-- Digital Twin integration
+### Separate Manufacturing and Inspection Sources
 
----
+Production and inspection data intentionally originate from different systems.
 
-# Author
+This reflects the integration challenges found in real manufacturing environments.
 
-**Florian Markert**
+### PostgreSQL for Manufacturing Events
 
-Final Project
+Manufacturing events are stored in a relational database to simulate a structured production system.
 
-Data Engineering Bootcamp
+### JSON for CMM Inspection Results
 
-Greenbootcamps
+Inspection results are generated as structured JSON files.
 
----
+This represents a file-based inspection data source that must be ingested separately.
 
-# Motivation
+### Medallion Architecture
 
-As a former Quality Engineer in the automotive industry, I have experienced firsthand how challenging it can be to correlate manufacturing data with inspection results. This project combines my industrial background with modern data engineering technologies to demonstrate how centralized data platforms can improve traceability, accelerate root-cause analysis, and support data-driven manufacturing decisions. 【1-0075a6】
+Bronze, Silver, and Gold layers separate:
+
+- Raw ingestion
+- Data validation
+- Business transformations
+- Analytical consumption
+
+### Apache Spark
+
+PySpark performs the transformations and 
