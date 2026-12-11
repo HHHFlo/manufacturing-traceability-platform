@@ -18,3 +18,5 @@ __pycache__/
 data/
 Medallion/
 airflow/logs/
+
+test.ipynb
